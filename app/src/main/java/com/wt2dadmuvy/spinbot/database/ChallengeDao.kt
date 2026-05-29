@@ -8,59 +8,31 @@ import androidx.room.Query
 import androidx.room.Update
 import com.wt2dadmuvy.spinbot.model.Challenge
 
-/**
- * DAO (Data Access Object) de la entidad Challenge.
- *
- * ¿Qué es un DAO?
- * Es la interfaz que le dice a Room QUÉ operaciones puede hacer sobre la tabla "Challenge"
- * en la base de datos SQLite. Room genera automáticamente el código real de estas funciones
- * al momento de compilar — nosotros solo declaramos qué queremos hacer.
- *
- * ¿Por qué es una interfaz y no una clase?
- * Porque Room la implementa automáticamente. No necesitamos escribir el SQL manualmente.
- */
+// DAO = Data Access Object. Es la interfaz que le dice a Room qué operaciones se pueden hacer
+// sobre la tabla "Challenge" en la base de datos. Room genera el código SQL real al compilar,
+// nosotros solo declaramos qué queremos hacer con anotaciones como @Insert, @Query, etc.
+// Es una interfaz (no una clase) porque Room la implementa automáticamente.
 @Dao
 interface ChallengeDao {
 
-    /**
-     * Obtiene todos los retos guardados en la base de datos.
-     *
-     * Retorna un LiveData: esto significa que la lista se actualiza AUTOMÁTICAMENTE
-     * en la pantalla cada vez que se agrega, edita o elimina un reto, sin necesidad
-     * de hacer consultas manuales.
-     *
-     * ORDER BY id DESC → el reto más reciente (id más alto) queda primero.
-     * Esto cumple el HU 6 Criterio 6: "cada reto nuevo aparece en la parte superior".
-     */
+    // Trae todos los retos guardados, ordenados del más nuevo al más viejo (id más alto = más reciente).
+    // Retorna LiveData: cuando la tabla cambie, la pantalla se actualiza sola sin llamar esta función de nuevo.
+    // Room se encarga de avisar el cambio automáticamente.
+    // ORDER BY id DESC cumple el Criterio 6 de HU6: el reto nuevo siempre aparece arriba.
     @Query("SELECT * FROM Challenge ORDER BY id DESC")
     fun getAllChallenges(): LiveData<List<Challenge>>
 
-    /**
-     * Inserta un nuevo reto en la base de datos.
-     * Lo usa HU 7 (Jonatan) cuando el jugador guarda un reto nuevo desde el diálogo.
-     *
-     * @Insert le dice a Room que genere automáticamente el SQL: INSERT INTO Challenge VALUES(...)
-     */
+    // Inserta un reto nuevo en la tabla.
+    // "suspend" significa que esta función corre en segundo plano y no congela la pantalla mientras trabaja.
+    // Room maneja ese hilo de fondo automáticamente cuando la función es suspend.
     @Insert
     suspend fun insertChallenge(challenge: Challenge)
 
-    /**
-     * Actualiza un reto existente en la base de datos.
-     * Lo usa HU 8 (Alexandra) cuando el jugador edita un reto desde el diálogo.
-     * Room identifica cuál fila actualizar usando el campo "id" del objeto Challenge.
-     *
-     * @Update genera: UPDATE Challenge SET name=..., description=... WHERE id=...
-     */
+    // Actualiza un reto que ya existe. Room sabe cuál fila modificar usando el campo "id" del objeto.
     @Update
     suspend fun updateChallenge(challenge: Challenge)
 
-    /**
-     * Elimina un reto de la base de datos.
-     * Lo usa HU 9 (German) cuando el jugador confirma eliminar un reto desde el diálogo.
-     * Room identifica cuál fila eliminar usando el campo "id" del objeto Challenge.
-     *
-     * @Delete genera: DELETE FROM Challenge WHERE id=...
-     */
+    // Elimina un reto. Room también usa el "id" para identificar cuál fila borrar.
     @Delete
     suspend fun deleteChallenge(challenge: Challenge)
 }
